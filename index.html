@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HoopsPulse" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>HoopsPulse Live — Calculadora FIBA (10 min)</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #121826;
+      --card-2: #182032;
+      --border: #253047;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --amber: #eab308;
+      --amber-soft: rgba(234, 179, 8, 0.14);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #151e30 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px 14px 48px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #fff;
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.3);
+    }
+    h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .controls-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .fiba-tag {
+      background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 11px; border-radius: 10px; font-size: 0.8rem; font-weight: 700;
+    }
+    .btn-ghost {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-install {
+      background: var(--accent); color: #fff; border: 0;
+      padding: 7px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      display: none;
+    }
+    .grid-main { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .grid-main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+    .card-title {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin: 0 0 12px; font-size: 0.95rem; font-weight: 700;
+    }
+    .badge {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.28);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 600px) { .row-4 { grid-template-columns: repeat(2, 1fr); } }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    input[type="number"], input[type="text"] {
+      width: 100%; background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 9px 10px; font-size: 0.92rem; font-weight: 600; outline: none;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16); }
+    .sub-box {
+      background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; margin-top: 8px;
+    }
+    .sub-box-title {
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--blue); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .sub-box-title.def { color: #f59e0b; }
+    .summary-strip {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+      font-size: 0.78rem; color: var(--muted);
+    }
+    .summary-strip strong { color: var(--text); }
+    .verdict-banner {
+      border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border);
+      background: var(--card-2); margin-bottom: 14px;
+    }
+    .verdict-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .verdict-pill { padding: 5px 12px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; }
+    .pill-over { background: var(--green-soft); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
+    .pill-under { background: var(--red-soft); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
+    .pill-even { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 680px) { .compare-grid { grid-template-columns: 1fr; } }
+    .proj-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px;
+    }
+    .proj-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+    .proj-title { font-weight: 800; font-size: 0.95rem; }
+    .proj-line { font-size: 0.8rem; color: var(--muted); }
+    .proj-big { font-size: 1.85rem; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0; }
+    .delta-tag { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-bottom: 10px; }
+    .bar-row { margin-bottom: 9px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-bottom: 3px; }
+    .bar-meta strong { color: var(--text); }
+    .bar-track { height: 7px; background: #0d1320; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); }
+    .kpi-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .note-box {
+      background: var(--amber-soft); border: 1px solid rgba(234, 179, 8, 0.3);
+      color: #fde68a; border-radius: 12px; padding: 11px 13px; font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">HP</div>
+        <div>
+          <h1>HoopsPulse Live</h1>
+          <p class="subtitle">Estimativa de pontos ao vivo (HT e FT) — Padrão FIBA / NBB (quartos de 10 min)</p>
+        </div>
+      </div>
+      <div class="controls-top">
+        <span class="fiba-tag">Padrão FIBA • 10 min</span>
+        <button type="button" class="btn-install" id="btnInstall">Instalar App</button>
+        <button type="button" class="btn-ghost" id="btnSample">Exemplo FIBA</button>
+        <button type="button" class="btn-ghost" id="btnReset">Limpar</button>
+      </div>
+    </header>
+
+    <div class="grid-main">
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>1. Placar e Volume do Q1 (10 min)</span>
+            <span class="badge" id="q1TotalBadge">Total Q1: 42 pts</span>
+          </div>
+          <div class="row-2">
+            <div class="field"><label for="homeName">Time Mandante</label><input type="text" id="homeName" value="Mandante" /></div>
+            <div class="field"><label for="awayName">Time Visitante</label><input type="text" id="awayName" value="Visitante" /></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label for="q1Home">Pontos Q1 — Mandante</label><input type="number" id="q1Home" value="22" min="0" step="1" /></div>
+            <div class="field"><label for="q1Away">Pontos Q1 — Visitante</label><input type="number" id="q1Away" value="20" min="0" step="1" /></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label for="fgaTotal">Arremessos Efetuados (FGA Total Q1)</label><input type="number" id="fgaTotal" value="35" min="0" step="1" /></div>
+            <div class="field"><label for="ftaTotal">Lances Livres Efetuados (FTA Total Q1)</label><input type="number" id="ftaTotal" value="9" min="0" step="1" /></div>
+          </div>
+          <div class="summary-strip">
+            <span>Posses Est. Q1: <strong id="possQ1Val">39.0</strong></span>
+            <span>Eficiência Q1: <strong id="pppQ1Val">1.08 pts/posse</strong></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>2. Estimativas Pré-Live</span>
+            <span class="badge">Linhas de Referência</span>
+          </div>
+          <div class="row-2">
+            <div class="field"><label for="preHT">Pré-Live 1º Tempo (HT)</label><input type="number" id="preHT" value="82.5" min="0" step="0.5" /></div>
+            <div class="field"><label for="preFT">Pré-Live Final (FT)</label><input type="number" id="preFT" value="164.5" min="0" step="0.5" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>3. Médias Históricas (HT e FT)</span>
+            <span class="badge">Ataque & Defesa</span>
+          </div>
+
+          <div class="sub-box">
+            <div class="sub-box-title">
+              <span>Pontos Marcados (Média Ofensiva)</span>
+              <span>HT / FT</span>
+            </div>
+            <div class="row-4">
+              <div class="field"><label for="offHtHome">Casa HT</label><input type="number" id="offHtHome" value="42.5" min="0" step="0.5" /></div>
+              <div class="field"><label for="offHtAway">Fora HT</label><input type="number" id="offHtAway" value="40.5" min="0" step="0.5" /></div>
+              <div class="field"><label for="offFtHome">Casa FT</label><input type="number" id="offFtHome" value="84.5" min="0" step="0.5" /></div>
+              <div class="field"><label for="offFtAway">Fora FT</label><input type="number" id="offFtAway" value="81.0" min="0" step="0.5" /></div>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <div class="sub-box-title def">
+              <span>Pontos Sofridos (Média Defensiva)</span>
+              <span>HT / FT</span>
+            </div>
+            <div class="row-4">
+              <div class="field"><label for="defHtHome">Casa HT</label><input type="number" id="defHtHome" value="40.0" min="0" step="0.5" /></div>
+              <div class="field"><label for="defHtAway">Fora HT</label><input type="number" id="defHtAway" value="42.0" min="0" step="0.5" /></div>
+              <div class="field"><label for="defFtHome">Casa FT</label><input type="number" id="defFtHome" value="79.5" min="0" step="0.5" /></div>
+              <div class="field"><label for="defFtAway">Fora FT</label><input type="number" id="defFtAway" value="83.5" min="0" step="0.5" /></div>
+            </div>
+          </div>
+
+          <div class="summary-strip">
+            <span>Matchup Hist. HT: <strong id="matchHtVal">82.5 pts</strong></span>
+            <span>Matchup Hist. FT: <strong id="matchFtVal">164.3 pts</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="verdict-banner">
+          <div class="verdict-top">
+            <div>
+              <div style="font-size:0.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;">Diagnóstico Ao Vivo vs. Pré-Live (FIBA 10m)</div>
+              <div id="verdictHeadline" style="font-size:1.12rem;font-weight:800;margin-top:2px;">Ritmo acima da linha no 1º Tempo e no Jogo</div>
+            </div>
+            <span class="verdict-pill pill-over" id="verdictPill">TENDÊNCIA OVER</span>
+          </div>
+          <p id="verdictDesc" style="margin:8px 0 0;font-size:0.86rem;color:#cbd5e1;"></p>
+        </div>
+
+        <div class="compare-grid">
+          <div class="proj-card">
+            <div class="proj-header">
+              <span class="proj-title">1º Tempo (HT — Q1 + Q2)</span>
+              <span class="proj-line" id="htLineRef">Pré-Live: 82.5</span>
+            </div>
+            <div class="proj-big" id="htProjAdjusted">84.0</div>
+            <span class="delta-tag pill-over" id="htDeltaTag">+1.5 vs Pré-Live</span>
+
+            <div class="bar-row">
+              <div class="bar-meta"><span>Linha Pré-Live</span><strong id="htBarPreTxt">82.5</strong></div>
+              <div class="bar-track"><div class="bar-fill" id="htBarPre" style="width:75%;background:#38bdf8;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span>Matchup Histórico (Pró/Contra)</span><strong id="htBarHistTxt">82.5</strong></div>
+              <div class="bar-track"><div class="bar-fill" id="htBarHist" style="width:74%;background:#a855f7;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span>Projeção Live Ajustada</span><strong id="htBarAdjTxt">84.0</strong></div>
+              <div class="bar-track"><div class="bar-fill" id="htBarAdj" style="width:77%;background:#f97316;"></div></div>
+            </div>
+            <div class="summary-strip">
+              <span>Faltam no Q2 p/ Pré-Live: <strong id="needQ2Pre">40.5</strong></span>
+              <span>Linear Q1 (×2): <strong id="htLinear">84.0</strong></span>
+            </div>
+          </div>
+
+          <div class="proj-card">
+            <div class="proj-header">
+              <span class="proj-title">Jogo Completo (FT — 40 min)</span>
+              <span class="proj-line" id="ftLineRef">Pré-Live: 164.5</span>
+            </div>
+            <div class="proj-big" id="ftProjAdjusted">167.2</div>
+            <span class="delta-tag pill-over" id="ftDeltaTag">+2.7 vs Pré-Live</span>
+
+            <div class="bar-row">
+              <div class="bar-meta"><span>Linha Pré-Live</span><strong id="ftBarPreTxt">164.5</strong></div>
+              <div class="bar-track"><div class="bar-fill" id="ftBarPre" style="width:78%;background:#38bdf8;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span>Matchup Histórico (Pró/Contra)</span><strong id="ftBarHistTxt">164.3</strong></div>
+              <div class="bar-track"><div class="bar-fill" id="ftBarHist" style="width:77%;background:#a855f7;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span>Projeção Live Ajustada</span><strong id="ftBarAdjTxt">167.2</strong></div>
+              <div class="bar-track"><div class="bar-fill" id="ftBarAdj" style="width:80%;background:#f97316;"></div></div>
+            </div>
+            <div class="summary-strip">
+              <span>Faltam Q2–Q4 p/ Pré-Live: <strong id="needRestPre">122.5</strong></span>
+              <span>Linear Q1 (×4): <strong id="ftLinear">168.0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Ritmo Projetado (40 min)</div>
+            <div class="kpi-val" id="pace4qVal">77.9 posses</div>
+            <div class="kpi-sub" id="paceSub">Padrão FIBA 10m • Q1: 39.0 posses</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Expectativa Final — Casa</div>
+            <div class="kpi-val" id="expHomeFt">85.4 pts</div>
+            <div class="kpi-sub" id="expHomeHtSub">HT: 42.9 pts</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Expectativa Final — Fora</div>
+            <div class="kpi-val" id="expAwayFt">81.8 pts</div>
+            <div class="kpi-sub" id="expAwayHtSub">HT: 41.1 pts</div>
+          </div>
+        </div>
+
+        <div class="note-box" id="tacticalNote">
+          <strong>Leitura de Ritmo e Eficiência (FIBA 10 min):</strong> Eficiência de 1.08 pts/posse no Q1. O modelo combina o ritmo observado nos primeiros 10 minutos com a âncora híbrida (60% linha pré-live + 40% cruzamento de ataque e defesa históricos).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById('btnInstall');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.style.display = 'inline-block';
+    });
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btnInstall.style.display = 'none';
+    });
+
+    const num = id => {
+      const v = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(v) ? v : 0;
+    };
+
+    function matchupSide(offVal, defOppVal, fallbackVal) {
+      const hasOff = offVal > 0;
+      const hasDef = defOppVal > 0;
+      if (hasOff && hasDef) return (offVal + defOppVal) / 2;
+      if (hasOff) return offVal;
+      if (hasDef) return defOppVal;
+      return fallbackVal;
+    }
+
+    function calculate() {
+      const q1H = num('q1Home');
+      const q1A = num('q1Away');
+      const q1Total = q1H + q1A;
+      const fga = num('fgaTotal');
+      const fta = num('ftaTotal');
+      const preHT = num('preHT');
+      const preFT = num('preFT');
+
+      const offHtH = num('offHtHome'), offHtA = num('offHtAway');
+      const offFtH = num('offFtHome'), offFtA = num('offFtAway');
+      const defHtH = num('defHtHome'), defHtA = num('defHtAway');
+      const defFtH = num('defFtHome'), defFtA = num('defFtAway');
+
+      const possQ1 = Math.max(1, fga + 0.44 * fta);
+      const pppQ1 = q1Total / possQ1;
+      const pace4q = possQ1 * 4;
+
+      const expHtH = matchupSide(offHtH, defHtA, preHT / 2);
+      const expHtA = matchupSide(offHtA, defHtH, preHT / 2);
+      const matchHT = expHtH + expHtA;
+
+      const expFtH = matchupSide(offFtH, defFtA, preFT / 2);
+      const expFtA = matchupSide(offFtA, defFtH, preFT / 2);
+      const matchFT = expFtH + expFtA;
+
+      const anchorHT = (preHT > 0 ? preHT : matchHT) * 0.6 + matchHT * 0.4;
+      const anchorFT = (preFT > 0 ? preFT : matchFT) * 0.6 + matchFT * 0.4;
+
+      const baselinePPP = 1.04;
+      const q1Factor = Math.min(1.22, Math.max(0.80, pppQ1 / baselinePPP));
+
+      const htLinear = q1Total * 2;
+      const ftLinear = q1Total * 4;
+
+      const q2Expected = (anchorHT / 2) * (0.55 + 0.45 * q1Factor);
+      const restFtExpected = (anchorFT * 0.75) * (0.58 + 0.42 * q1Factor);
+
+      const htProjAdj = q1Total + q2Expected;
+      const ftProjAdj = q1Total + restFtExpected;
+
+      const shareH = q1Total > 0 ? q1H / q1Total : 0.5;
+      const finalHome = ftProjAdj * (0.5 * shareH + 0.5 * (expFtH / Math.max(1, matchFT)));
+      const finalAway = ftProjAdj - finalHome;
+      const htHome = htProjAdj * (0.5 * shareH + 0.5 * (expHtH / Math.max(1, matchHT)));
+      const htAway = htProjAdj - htHome;
+
+      document.getElementById('q1TotalBadge').textContent = `Total Q1: ${q1Total.toFixed(0)} pts`;
+      document.getElementById('possQ1Val').textContent = possQ1.toFixed(1);
+      document.getElementById('pppQ1Val').textContent = `${pppQ1.toFixed(2)} pts/posse`;
+      document.getElementById('matchHtVal').textContent = `${matchHT.toFixed(1)} pts`;
+      document.getElementById('matchFtVal').textContent = `${matchFT.toFixed(1)} pts`;
+
+      document.getElementById('htLineRef').textContent = `Pré-Live: ${preHT.toFixed(1)}`;
+      document.getElementById('htProjAdjusted').textContent = htProjAdj.toFixed(1);
+      document.getElementById('htLinear').textContent = htLinear.toFixed(1);
+      document.getElementById('needQ2Pre').textContent = Math.max(0, preHT - q1Total).toFixed(1);
+
+      document.getElementById('ftLineRef').textContent = `Pré-Live: ${preFT.toFixed(1)}`;
+      document.getElementById('ftProjAdjusted').textContent = ftProjAdj.toFixed(1);
+      document.getElementById('ftLinear').textContent = ftLinear.toFixed(1);
+      document.getElementById('needRestPre').textContent = Math.max(0, preFT - q1Total).toFixed(1);
+
+      const diffHT = htProjAdj - preHT;
+      const diffFT = ftProjAdj - preFT;
+
+      const htDeltaEl = document.getElementById('htDeltaTag');
+      htDeltaEl.textContent = `${diffHT >= 0 ? '+' : ''}${diffHT.toFixed(1)} vs Pré-Live`;
+      htDeltaEl.className = `delta-tag ${diffHT >= 1.5 ? 'pill-over' : diffHT <= -1.5 ? 'pill-under' : 'pill-even'}`;
+
+      const ftDeltaEl = document.getElementById('ftDeltaTag');
+      ftDeltaEl.textContent = `${diffFT >= 0 ? '+' : ''}${diffFT.toFixed(1)} vs Pré-Live`;
+      ftDeltaEl.className = `delta-tag ${diffFT >= 2.5 ? 'pill-over' : diffFT <= -2.5 ? 'pill-under' : 'pill-even'}`;
+
+      const maxHT = Math.max(100, preHT, matchHT, htProjAdj) * 1.08;
+      document.getElementById('htBarPreTxt').textContent = preHT.toFixed(1);
+      document.getElementById('htBarHistTxt').textContent = matchHT.toFixed(1);
+      document.getElementById('htBarAdjTxt').textContent = htProjAdj.toFixed(1);
+      document.getElementById('htBarPre').style.width = `${Math.min(100, (preHT / maxHT) * 100)}%`;
+      document.getElementById('htBarHist').style.width = `${Math.min(100, (matchHT / maxHT) * 100)}%`;
+      document.getElementById('htBarAdj').style.width = `${Math.min(100, (htProjAdj / maxHT) * 100)}%`;
+
+      const maxFT = Math.max(195, preFT, matchFT, ftProjAdj) * 1.08;
+      document.getElementById('ftBarPreTxt').textContent = preFT.toFixed(1);
+      document.getElementById('ftBarHistTxt').textContent = matchFT.toFixed(1);
+      document.getElementById('ftBarAdjTxt').textContent = ftProjAdj.toFixed(1);
+      document.getElementById('ftBarPre').style.width = `${Math.min(100, (preFT / maxFT) * 100)}%`;
+      document.getElementById('ftBarHist').style.width = `${Math.min(100, (matchFT / maxFT) * 100)}%`;
+      document.getElementById('ftBarAdj').style.width = `${Math.min(100, (ftProjAdj / maxFT) * 100)}%`;
+
+      document.getElementById('pace4qVal').textContent = `${pace4q.toFixed(1)} posses`;
+      document.getElementById('paceSub').textContent = `Padrão FIBA 10m • Q1: ${possQ1.toFixed(1)} posses`;
+      document.getElementById('expHomeFt').textContent = `${finalHome.toFixed(1)} pts`;
+      document.getElementById('expHomeHtSub').textContent = `HT: ${htHome.toFixed(1)} pts`;
+      document.getElementById('expAwayFt').textContent = `${finalAway.toFixed(1)} pts`;
+      document.getElementById('expAwayHtSub').textContent = `HT: ${htAway.toFixed(1)} pts`;
+
+      const pill = document.getElementById('verdictPill');
+      const headline = document.getElementById('verdictHeadline');
+      const desc = document.getElementById('verdictDesc');
+
+      if (diffFT >= 2.5 || diffHT >= 1.5) {
+        pill.textContent = 'TENDÊNCIA OVER';
+        pill.className = 'verdict-pill pill-over';
+        headline.textContent = 'Projeção ao vivo superando a linha pré-live';
+        desc.textContent = `O jogo projeta ${htProjAdj.toFixed(1)} pts no HT (vs ${preHT.toFixed(1)}) e ${ftProjAdj.toFixed(1)} pts no FT (vs ${preFT.toFixed(1)}), sustentado pelo ritmo de ${pace4q.toFixed(1)} posses em 40 min e cruzamento histórico de ${matchFT.toFixed(1)} pts.`;
+      } else if (diffFT <= -2.5 || diffHT <= -1.5) {
+        pill.textContent = 'TENDÊNCIA UNDER';
+        pill.className = 'verdict-pill pill-under';
+        headline.textContent = 'Ritmo ou matchup abaixo da linha pré-live';
+        desc.textContent = `A projeção ajustada aponta ${htProjAdj.toFixed(1)} pts no HT (vs ${preHT.toFixed(1)}) e ${ftProjAdj.toFixed(1)} pts no FT (vs ${preFT.toFixed(1)}). Fique atento a possível regressão para a média nos quartos de 10 minutos.`;
+      } else {
+        pill.textContent = 'EM LINHA';
+        pill.className = 'verdict-pill pill-even';
+        headline.textContent = 'Desempenho ao vivo alinhado com a expectativa pré-live';
+        desc.textContent = `A projeção de ${ftProjAdj.toFixed(1)} pts no FT e ${htProjAdj.toFixed(1)} pts no HT está próxima das referências pré-live (${preFT.toFixed(1)} / ${preHT.toFixed(1)}).`;
+      }
+
+      document.getElementById('tacticalNote').innerHTML =
+        `<strong>Leitura de Ritmo e Eficiência (FIBA 10 min):</strong> Eficiência de <strong>${pppQ1.toFixed(2)} pts/posse</strong> no Q1 (linear FT em <strong>${ftLinear.toFixed(0)} pts</strong>). O cruzamento ofensivo/defensivo histórico marca <strong>${matchHT.toFixed(1)} pts (HT)</strong> e <strong>${matchFT.toFixed(1)} pts (FT)</strong>.`;
+    }
+
+    document.querySelectorAll('input').forEach(el => el.addEventListener('input', calculate));
+
+    document.getElementById('btnSample').addEventListener('click', () => {
+      document.getElementById('homeName').value = 'Franca';
+      document.getElementById('awayName').value = 'Flamengo';
+      document.getElementById('q1Home').value = 24;
+      document.getElementById('q1Away').value = 22;
+      document.getElementById('fgaTotal').value = 37;
+      document.getElementById('ftaTotal').value = 10;
+      document.getElementById('preHT').value = 84.5;
+      document.getElementById('preFT').value = 168.5;
+      document.getElementById('offHtHome').value = 43.5;
+      document.getElementById('offHtAway').value = 42.0;
+      document.getElementById('offFtHome').value = 86.5;
+      document.getElementById('offFtAway').value = 83.5;
+      document.getElementById('defHtHome').value = 40.5;
+      document.getElementById('defHtAway').value = 41.5;
+      document.getElementById('defFtHome').value = 80.5;
+      document.getElementById('defFtAway').value = 82.0;
+      calculate();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      document.querySelectorAll('input[type="number"]').forEach(inp => inp.value = 0);
+      calculate();
+    });
+
+    calculate();
+  </script>
+</body>
+</html>

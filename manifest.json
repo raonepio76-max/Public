@@ -1,0 +1,19 @@
+{
+  "name": "HoopsPulse Live — Calculadora FIBA (10m)",
+  "short_name": "HoopsPulse",
+  "description": "Estimativa de pontos ao vivo no basquete padrão FIBA 10 min (HT e FT) com ritmo Q1, regressão e médias ofensivas/defensivas.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
